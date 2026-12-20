@@ -17,7 +17,7 @@ body { margin: 0; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
-<meta name="dagscore-versie" content="7f3e5216de">
+<meta name="dagscore-versie" content="e223b05749">
 <title>Dagscore</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -546,7 +546,7 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
 </script>
 <script>
 (function () {
-  // Instellingen per app (Dagscore, Werkscore) staan in #app-config
+  // Instellingen per app (Dagscore, Ochtendscore) staan in #app-config
   const APP = JSON.parse(document.getElementById('app-config').textContent);
   const STORE_KEY = APP.storeKey;
   const QUESTIONS = APP.questions;
@@ -655,7 +655,7 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
   // ---------- Dropbox (inloggen met PKCE, geen geheim in de app) ----------
   const DBX_KEY = APP.dropboxKey || '';
   const DBX_PATH = '/' + APP.file;
-  const AUTH_KEY = 'dropbox.auth.v1'; // gedeeld door Dagscore en Werkscore op dezelfde site
+  const AUTH_KEY = 'dropbox.auth.v1'; // gedeeld door Dagscore en Ochtendscore op dezelfde site
   const PKCE_KEY = 'dropbox.pkce.v1';
   const REDIRECT = location.origin + location.pathname;
   class NeedLogin extends Error {}

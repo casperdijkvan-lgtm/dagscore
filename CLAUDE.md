@@ -1,22 +1,25 @@
-# Scores-apps (Dagscore, Werkscore, Ochtendscore)
+# Scores-apps (Dagscore, Ochtendscore)
 
-Drie kleine web-apps om dagelijks scores in te vullen. Ze slaan op in Dropbox (map Apps › Scores).
+Twee kleine web-apps om dagelijks scores in te vullen. Ze slaan op in Dropbox (map Apps › Scores).
 Live via GitHub Pages:
 
 | App | URL | Apparaat | Bestand in Dropbox |
 |---|---|---|---|
 | Dagscore | https://casperdijkvan-lgtm.github.io/dagscore/ | iPhone | `Scores.csv` |
-| Werkscore | https://casperdijkvan-lgtm.github.io/dagscore/werk/ | Mac | `WorkScores.csv` |
 | Ochtendscore | https://casperdijkvan-lgtm.github.io/dagscore/ochtend/ | iPhone | `MorningScores.csv` |
+
+**Werkscore** (`WorkScores.csv`) stond hier vroeger ook (`werk/`), maar zit sinds december 2026 in de Mac-app
+**DevBoard** (`casperdijkvan-lgtm/DevBoard`, `Sources/DevBoard/Werkscore.swift`). DevBoard schrijft het bestand in
+dezelfde opmaak en schrijft pas als de markeringsbestanden van de Werkscore-omzettingen (zie Dropbox) op "klaar" staan.
 
 Het dashboard dat deze bestanden leest staat in een **andere repository**: `casperdijkvan-lgtm/dashboard`.
 
 ## Zo werkt deze repository
 
-- **Bron:** `bron/dagscore.html` is de enige bron voor alle drie de apps. De instellingen van Dagscore
-  staan in `<script id="app-config">` in dat bestand; die van Werkscore en Ochtendscore in `APPS` in
+- **Bron:** `bron/dagscore.html` is de enige bron voor beide apps. De instellingen van Dagscore
+  staan in `<script id="app-config">` in dat bestand; die van Ochtendscore in `APPS` in
   `bron/build_site.py`.
-- **Gebouwd:** `index.html`, `werk/index.html`, `ochtend/index.html` en de `apple-touch-icon.png`'s in de
+- **Gebouwd:** `index.html`, `ochtend/index.html` en de `apple-touch-icon.png`'s in de
   hoofdmap worden gemaakt door het bouwscript. **Nooit met de hand aanpassen.**
 - **Online zetten:** GitHub Pages serveert de hoofdmap van `main`. Na een push staat het binnen ~1 minuut online.
 
@@ -26,7 +29,7 @@ Het dashboard dat deze bestanden leest staat in een **andere repository**: `casp
 2. Bouw: `python3 bron/build_site.py` (vanuit de hoofdmap). Pillow is optioneel; zonder Pillow blijven de
    bestaande iconen staan.
    De iconen staan in `ICONS` in `bron/build_site.py`: Dagscore een maan met sterren (nachtblauw, einde van de dag), Ochtendscore een opkomende
-   zon (oranje), Werkscore een aktetas (groen). Op de iPhone verandert een icoon pas na opnieuw toevoegen
+   zon (oranje). Op de iPhone verandert een icoon pas na opnieuw toevoegen
    aan het beginscherm.
 3. Commit **zowel de bron als de gebouwde bestanden** en push naar `main`.
 4. Controleer na een minuut dat de live pagina de nieuwe versie heeft: de `<meta name="dagscore-versie">`
@@ -38,8 +41,7 @@ als die anders is.
 ## Wensen van de gebruiker (belangrijk)
 
 - Alles in het **Nederlands**.
-- **Scrollen mag** (sinds november 2026, toen Vrienden en Robin erbij kwamen). Houd het wel compact; Werkscore en
-  Ochtendscore passen nog op één iPhone 14-scherm (Safari, ca. 390×664) tot en met de opslaan-knop.
+- **Scrollen mag** (sinds november 2026, toen Vrienden en Robin erbij kwamen). Houd het wel compact; Ochtendscore past nog op één iPhone 14-scherm (Safari, ca. 390×664) tot en met de opslaan-knop.
 - **Eén regel per datum**: opnieuw opslaan voor dezelfde dag vervangt die regel (met waarschuwing +
   bevestiging als de dag al is opgeslagen). Bij het kiezen van een datum worden eerdere scores ingevuld.
 - Standaarddatum: vóór 07:00 is het nog gisteren (`dayStartsAt`), behalve Ochtendscore (altijd vandaag).
@@ -85,12 +87,13 @@ het dashboard negeert die (Robin 0 valt buiten 1–10, Vrienden heeft `zero: 'af
 - **Eenmalige omzettingen** (`"migrations"` in de config, `runMigration()` in de bron): zetten oude waarden
   in het Dropbox-bestand om, maken een reservekopie `…-voor-omzetting-<id>.csv` en een markeringsbestand
   `omzetting-<id>.txt` zodat het nooit twee keer gebeurt. Bestaand: `privestress-0-5` (Dagscore) en
-  `werkstress-0-5` (Werkscore): 1–10 → 0–5 (v ≥ 5 → v − 5, anders 0). Soort `{ "drop": "Kolom" }` haalt een kolom
-  helemaal uit het bestand: `test2-verwijderen` (Dagscore) haalde de testkolom Test2 weg, `workload-verwijderen` (Werkscore) de kolom Workload. Soort `{ "rename": ["Oud", "Nieuw"] }`
+  `werkstress-0-5` (vroeger Werkscore): 1–10 → 0–5 (v ≥ 5 → v − 5, anders 0). Soort `{ "drop": "Kolom" }` haalt een kolom
+  helemaal uit het bestand: `test2-verwijderen` (Dagscore) haalde de testkolom Test2 weg, `workload-verwijderen` (vroeger Werkscore) de kolom Workload. Soort `{ "rename": ["Oud", "Nieuw"] }`
   hernoemt een kolom (`readRows` leest de oude naam al als de nieuwe): `happiness-naam` (Dagscore) en
-  `werk-happiness-naam` (Werkscore) maakten van Happyness Happiness. Id's moeten over alle apps uniek zijn
+  `werk-happiness-naam` (vroeger Werkscore) maakten van Happyness Happiness. Id's moeten over alle apps uniek zijn
   (de markeringsbestanden staan samen in Apps › Scores). Verwijder een migratie-id nooit
-  en hergebruik er nooit een.
+  en hergebruik er nooit een (ook niet die van Werkscore). Verwijder de markeringsbestanden van Werkscore niet: DevBoard
+  controleert ze voor het opslaan.
 
 ## Samenhang met het dashboard
 
