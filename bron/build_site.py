@@ -1,7 +1,6 @@
 """Bouwt de losse websites (GitHub Pages) uit één bron, bron/dagscore.html.
 
   index.html          Dagscore     (iPhone) -> Scores.csv
-  werk/index.html     Werkscore    (Mac)    -> WorkScores.csv
   ochtend/index.html  Ochtendscore (iPhone) -> MorningScores.csv
 
 Per app verschillen alleen de instellingen in <script id="app-config">, de
@@ -32,27 +31,6 @@ APPS = [
         "dir": "",
         "icon": "dag",
         "config": None,  # de instellingen die al in dagscore.html staan
-    },
-    {
-        "dir": "werk",
-        "icon": "werk",
-        "config": {
-            "name": "Werkscore",
-            "file": "WorkScores.csv",
-            "storeKey": "werkscore.verstuurd.v1",
-            "dayStartsAt": 7,
-            # eenmalig: oude Stress-waarden 1–10 omzetten naar 0–5 (zie runMigration in dagscore.html)
-            # en eenmalig: kolom Happyness hernoemen naar Happiness, en kolom Workload verwijderen
-            "migrations": [{"id": "werkstress-0-5", "col": "Stress"},
-                           {"id": "werk-happiness-naam", "rename": ["Happyness", "Happiness"]},
-                           {"id": "workload-verwijderen", "drop": "Workload"}],
-            "questions": [
-                {"id": "happiness", "label": "Happiness?", "short": "Happy", **SCALE_10},
-                {"id": "stress", "label": "Stress?", "short": "Stress", "type": "scale", "min": 0, "max": 5, "low": "geen", "high": "veel"},
-                {"id": "unclenched", "label": "Unclenched?", "short": "Unclenched", **SCALE_10},
-                {"id": "comment", "label": "Comment", "short": "Comment", "type": "text"},
-            ],
-        },
     },
     {
         "dir": "ochtend",
@@ -166,19 +144,9 @@ def _icon_ochtend(d, s) -> None:
     _stroke(d, (s * 0.35, s * 0.775), (s * 0.65, s * 0.775), s * 0.052)
 
 
-def _icon_werk(d, s) -> None:
-    """Aktetas."""
-    d.rounded_rectangle([s * 0.375, s * 0.235, s * 0.625, s * 0.42], radius=s * 0.055, outline=255, width=round(s * 0.05))
-    d.rounded_rectangle([s * 0.185, s * 0.335, s * 0.815, s * 0.765], radius=s * 0.075, fill=255)
-    d.rectangle([s * 0.185, s * 0.525, s * 0.815, s * 0.555], fill=0)  # naad
-    d.rounded_rectangle([s * 0.425, s * 0.475, s * 0.575, s * 0.605], radius=s * 0.03, fill=0)  # ruimte om het slot
-    d.rounded_rectangle([s * 0.452, s * 0.502, s * 0.548, s * 0.578], radius=s * 0.018, fill=255)  # slot
-
-
 # kleur boven, kleur onder, kleur van het symbool, tekening
 ICONS = {
     "dag": ((58, 56, 138), (15, 18, 56), (255, 224, 130), _icon_dag),
-    "werk": ((46, 170, 134), (15, 82, 68), (255, 255, 255), _icon_werk),
     "ochtend": ((247, 150, 54), (186, 58, 44), (255, 243, 218), _icon_ochtend),
 }
 
