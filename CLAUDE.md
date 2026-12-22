@@ -54,9 +54,10 @@ als die anders is.
 ## Vragen in Dagscore
 
 Happiness, Energie, Privestress (0–5), Levenscontentheid, Vrienden (0–3: 0 geen contact, 1 berichtje, 2 gebeld of
-kort gezien, 3 samen iets leuks), Robin (1–10: hoe ik naar Robin was), Alcohol, Ziek, Drugs, Comment. Vrienden en
-Robin hebben bewust geen standaardwaarde: ze moeten elke dag gekozen worden. Oude regels hebben daar `0`;
-het dashboard negeert die (Robin 0 valt buiten 1–10, Vrienden heeft `zero: 'after-first'`).
+kort gezien, 3 samen iets leuks), Robin (1–10: hoe ik naar Robin was), Alcohol, Ziek, Drugs, Ontspannen naar bed
+(kolom `Ontspannen`, 1–10: hoe ontspannen ik me voel op het moment dat ik naar bed ga), Comment. Vrienden, Robin en
+Ontspannen hebben bewust geen standaardwaarde: ze moeten elke dag gekozen worden. Oude regels hebben daar `0`;
+het dashboard negeert die (Robin en Ontspannen 0 vallen buiten 1–10, Vrienden heeft `zero: 'after-first'`).
 
 ## Vraagtypes in de config
 

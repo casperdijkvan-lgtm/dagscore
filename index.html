@@ -17,7 +17,7 @@ body { margin: 0; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
-<meta name="dagscore-versie" content="e223b05749">
+<meta name="dagscore-versie" content="ff3ece99ab">
 <title>Dagscore</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -437,6 +437,7 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
     "alcohol",
     "ziek",
     "drugs",
+    "ontspannen",
     "comment"
   ],
   "questions": [
@@ -534,6 +535,17 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
       "max": 10,
       "low": "kortaf",
       "high": "liefdevol"
+    },
+    {
+      "id": "ontspannen",
+      "label": "Ontspannen naar bed?",
+      "col": "Ontspannen",
+      "short": "Ontspannen",
+      "type": "scale",
+      "min": 1,
+      "max": 10,
+      "low": "gespannen",
+      "high": "ontspannen"
     },
     {
       "id": "comment",
