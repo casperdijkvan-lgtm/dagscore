@@ -230,7 +230,7 @@ button.save-btn { width: 100%; border: 0; -webkit-appearance: none; appearance: 
 details.setup .import { margin-top: .8rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
 details.setup .import p { margin: 0; }
 label.btn-quiet { display: inline-block; }
-#dbxLogout { margin-top: .8rem; }
+#logout { margin-top: .8rem; }
 .save-btn[aria-disabled="true"] { background: var(--line); color: var(--muted); cursor: default; }
 .save-btn svg { width: 1.25rem; height: 1.25rem; flex: none; }
 .hint { margin: 0; color: var(--muted); font-size: .9rem; }
@@ -293,6 +293,8 @@ label.btn-quiet { display: inline-block; }
 .login-card h2 { margin: 0; font-size: 1.3rem; }
 .login-card p { margin: 0 0 .35rem; color: var(--muted); line-height: 1.4; }
 .login-card .btn-quiet { align-self: center; }
+.login-card input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .7rem .8rem; }
+.login-card input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* Geschiedenis */
 .section-label {
@@ -333,7 +335,6 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
 </style>
 
 <main class="wrap">
-  <p class="moved" id="notice" role="status" hidden></p>
   <p class="moved" id="moved" hidden>Vanaf hier kan de knop Opdrachten niet openen. Gebruik de app op <a href="https://casperdijkvan-lgtm.github.io/dagscore/">casperdijkvan-lgtm.github.io/dagscore</a>.</p>
   <header class="top">
     <div class="day">
@@ -349,7 +350,7 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
     <p class="warn" id="already" hidden></p>
     <button type="button" class="save-btn" id="saveBtn" aria-disabled="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9H7z" fill="none"/><path d="M12 11v6"/><path d="M9.5 13.5 12 11l2.5 2.5"/></svg>
-      <span id="saveLabel">Opslaan in Dropbox</span>
+      <span id="saveLabel">Opslaan</span>
     </button>
     <p class="hint" id="hint">Vul alle vragen in.</p>
   </section>
@@ -360,37 +361,38 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
   </section>
 
   <details class="setup" id="setup">
-    <summary>Opslag: Dropbox</summary>
-    <p class="small" id="dbxState">Nog niet gekoppeld aan Dropbox.</p>
-    <p class="small">Je scores staan in Dropbox › Apps › Scores › <code data-app="file">Scores.csv</code> en openen in Numbers of Excel. Elke dag is één regel, gesorteerd op datum: <code data-app="header">Datum;Tijd</code>. Sla je een dag opnieuw op, dan vervangt de app de regel van die dag.</p>
-    <p class="small">De app kan alleen bij zijn eigen map Apps › Scores, niet bij de rest van je Dropbox. Je logt per apparaat één keer in.</p>
+    <summary>Opslag</summary>
+    <p class="small" id="dbState">Nog niet ingelogd.</p>
+    <p class="small">Je scores staan in je eigen Supabase-database; alleen jouw account kan erbij. Sla je een dag opnieuw op, dan vervangt de app de scores van die dag. De vorige versie blijft in de database bewaard. Je logt per apparaat één keer in.</p>
     <div class="import" id="importBox" hidden>
-      <p class="small">Heb je al scores in een ander bestand, zoals je oude <span data-app="file">Scores.csv</span> uit iCloud Drive? Importeer het één keer; de dagen worden samengevoegd met wat al in Dropbox staat.</p>
+      <p class="small">Heb je nog scores in een CSV-bestand? Importeer het; dagen die er al staan, blijven zoals ze zijn.</p>
       <label class="btn-quiet" for="importFile">Bestaand CSV-bestand importeren</label>
       <input type="file" id="importFile" accept=".csv,text/csv,text/plain" hidden>
     </div>
-    <button type="button" class="btn-quiet" id="dbxLogout" hidden>Ontkoppel Dropbox op dit apparaat</button>
+    <button type="button" class="btn-quiet" id="logout" hidden>Uitloggen op dit apparaat</button>
   </details>
 </main>
 
 <div class="login-gate" id="loginGate" role="dialog" aria-modal="true" aria-labelledby="loginGateTitle" hidden>
-  <div class="login-card">
-    <h2 id="loginGateTitle">Log in bij Dropbox</h2>
-    <p id="loginGateText"></p>
-    <button type="button" class="save-btn" id="loginGateBtn">Inloggen bij Dropbox</button>
+  <form class="login-card" id="loginForm">
+    <h2 id="loginGateTitle">Inloggen</h2>
+    <p id="loginGateText" aria-live="polite"></p>
+    <input type="email" id="loginEmail" name="email" autocomplete="username" inputmode="email" autocapitalize="off" placeholder="E-mailadres" aria-label="E-mailadres" required>
+    <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="Wachtwoord" aria-label="Wachtwoord" required>
+    <button type="submit" class="save-btn" id="loginGateBtn">Inloggen</button>
     <button type="button" class="btn-quiet" id="loginGateLater">Later</button>
-  </div>
+  </form>
 </div>
 
 <script id="app-config" type="application/json">
 {
   "name": "Dagscore",
-  "file": "Scores.csv",
+  "soort": "dag",
   "storeKey": "dagscore.verstuurd.v1",
   "dayStartsAt": 7,
-  "dropboxKey": "",
-  "migrations": [{ "id": "privestress-0-5", "col": "Privestress" }, { "id": "test2-verwijderen", "drop": "Test2" },
-                 { "id": "happiness-naam", "rename": ["Happyness", "Happiness"] }],
+  "supabaseUrl": "",
+  "supabaseKey": "",
+  "renamed": { "Happyness": "Happiness" },
   "order": ["happiness", "energie", "privestress", "levenscontentheid", "vrienden", "robin", "alcohol", "ziek", "drugs", "ontspannen", "comment"],
   "questions": [
     { "id": "happiness",         "label": "Happiness?",         "short": "Happy",   "type": "scale", "min": 1, "max": 10, "low": "laag", "high": "hoog" },
@@ -415,18 +417,14 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
   const QUESTIONS = APP.questions;
   const colName = (q) => q.col || q.label.replace('?', '');
   const COLUMNS = ['Datum', ...QUESTIONS.map(colName)]; // geen Tijd-kolom meer
-  const RENAMED = Object.fromEntries((APP.migrations || []).filter((m) => m.rename).map((m) => m.rename));
-  const TEXT_COLS = new Set(QUESTIONS.filter((q) => q.type === 'text').map(colName));
-  const SCALE_COLS = new Set(QUESTIONS.filter((q) => q.type === 'scale').map(colName));
-  const fill = { file: APP.file, header: COLUMNS.join(';') };
-  document.querySelectorAll('[data-app]').forEach((el) => { el.textContent = fill[el.dataset.app]; });
+  const RENAMED = APP.renamed || {}; // oude kolomnamen in een CSV die je importeert
 
   const $ = (id) => document.getElementById(id);
   const form = $('form'), dateInput = $('date'), saveBtn = $('saveBtn'), hint = $('hint'), already = $('already');
   let dateTouched = false, formTouched = false;
   let armed = false, armTimer = null;
   let saving = false, flashing = false, flashTimer = null;
-  let fileRows = null; // Map datum -> { date, time, values } uit Dropbox; null = niet geladen
+  let fileRows = null; // Map datum -> { date, time, values, raw } uit Supabase; null = niet geladen
 
   const pad = (n) => String(n).padStart(2, '0');
   const isoOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -443,11 +441,12 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
   const prettyDay = (iso, opts) => parseISO(iso).toLocaleDateString('nl-NL', opts || { weekday: 'long', day: 'numeric', month: 'long' });
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  // Opgeslagen dagen komen alleen uit Dropbox; de oude lijst op dit apparaat wordt opgeruimd
-  try { localStorage.removeItem(STORE_KEY); } catch (e) { /* */ }
+  // Opgeslagen dagen komen alleen uit Supabase; de oude lijst op dit apparaat wordt opgeruimd
+  // en ook de oude Dropbox-login
+  try { [STORE_KEY, 'dropbox.auth.v1', 'dropbox.pkce.v1', 'dropbox.autologin.v1'].forEach((k) => localStorage.removeItem(k)); } catch (e) { /* */ }
   const lastExportFor = (iso) => (fileRows ? fileRows.get(iso) || null : null);
 
-  // ---------- CSV ----------
+  // ---------- CSV (alleen nog om een oud bestand te importeren) ----------
   function parseCSV(text) {
     const rows = []; let row = [], field = '', quoted = false;
     for (let i = 0; i < text.length; i++) {
@@ -465,10 +464,6 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
     if (field !== '' || row.length) { row.push(field); rows.push(row); }
     return rows.filter((r) => r.some((f) => f.trim() !== ''));
   }
-  const csvField = (v, alwaysQuote) => {
-    const s = String(v ?? '');
-    return (alwaysQuote && s) || /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-  };
   // Leest het bestand als { header, rows: [{Kolom: waarde}] }; regels zonder datum vallen weg
   function readRows(text) {
     const parsed = parseCSV(String(text || '').replace(/^﻿/, ''));
@@ -487,239 +482,102 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
     }
     return { header, rows };
   }
-  // Bronnen samenvoegen tot één bestand: één regel per datum (latere bron wint), gesorteerd op datum.
-  // De oude kolom Tijd valt weg; onbekende extra kolommen blijven bewaard.
-  function combineRows(sources) {
-    const extras = [];
-    const byDate = new Map();
-    for (const { header: h, rows } of sources) {
-      for (const col of h) if (col && col !== 'Tijd' && !COLUMNS.includes(col) && !extras.includes(col)) extras.push(col);
-      for (const r of rows) byDate.set(r.Datum, { ...(byDate.get(r.Datum) || {}), ...r });
-    }
-    const header = COLUMNS.concat(extras);
-    const sorted = [...byDate.values()].sort((a, b) => a.Datum.localeCompare(b.Datum));
-    const line = (o) => header.map((h) => {
-      let v = o[h];
-      if (v == null || v === '') v = SCALE_COLS.has(h) ? '0' : '';
-      return csvField(v, TEXT_COLS.has(h));
-    }).join(';');
-    return [header.join(';'), ...sorted.map(line)].join('\n');
-  }
-  const mergeCSV = (text, rowObj) => combineRows([readRows(text), { header: COLUMNS, rows: [rowObj] }]);
-  function toFileRows(text) {
-    const m = new Map();
-    for (const o of readRows(text).rows) {
-      m.set(o.Datum, { date: o.Datum, time: o.Tijd || '',
-        values: Object.fromEntries(QUESTIONS.map((q) => [q.id, o[colName(q)] ?? null])) });
-    }
-    return m;
-  }
+  // Eén dag uit Supabase: waarden is { Kolomnaam: tekst }, met dezelfde teksten als vroeger in de CSV
+  const toDay = (r) => ({ date: r.datum, time: r.waarden.Tijd || '', raw: r.waarden,
+    values: Object.fromEntries(QUESTIONS.map((q) => [q.id, r.waarden[colName(q)] ?? null])) });
 
-  // ---------- Dropbox (inloggen met PKCE, geen geheim in de app) ----------
-  const DBX_KEY = APP.dropboxKey || '';
-  const DBX_PATH = '/' + APP.file;
-  const AUTH_KEY = 'dropbox.auth.v1'; // gedeeld door Dagscore en Ochtendscore op dezelfde site
-  const PKCE_KEY = 'dropbox.pkce.v1';
-  const REDIRECT = location.origin + location.pathname;
+  // ---------- Supabase (inloggen met e-mail en wachtwoord; de sleutel is openbaar, RLS beschermt de gegevens) ----------
+  const SB_URL = APP.supabaseUrl || '', SB_KEY = APP.supabaseKey || '';
+  const AUTH_KEY = 'scores.supabase.v1'; // gedeeld door Dagscore, Ochtendscore en het dashboard op dezelfde site
   class NeedLogin extends Error {}
 
   function loadAuth() { try { return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) { return null; } }
   function saveAuth(a) { try { a ? localStorage.setItem(AUTH_KEY, JSON.stringify(a)) : localStorage.removeItem(AUTH_KEY); } catch (e) { /* */ } }
-  const isLinked = () => !!(DBX_KEY && loadAuth());
-  const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const randomString = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return b64url(a).slice(0, n); };
+  const isLinked = () => !!(SB_URL && loadAuth());
 
-  async function startLogin() {
-    const verifier = randomString(64);
-    const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
-    const state = randomString(16);
-    try { localStorage.setItem(PKCE_KEY, JSON.stringify({ verifier, state, redirect: REDIRECT })); } catch (e) { /* */ }
-    const p = new URLSearchParams({ client_id: DBX_KEY, response_type: 'code', code_challenge: challenge,
-      code_challenge_method: 'S256', redirect_uri: REDIRECT, token_access_type: 'offline', state });
-    location.href = 'https://www.dropbox.com/oauth2/authorize?' + p;
-  }
-  // Bij openen zonder werkende koppeling: altijd een inlogscherm. In een browsertabblad ook meteen door
-  // naar Dropbox. In een app op het beginscherm is één tik nodig, want daar kan doorsturen zonder tik
-  // stil mislukken. Geen scherm als je zelf uitlogde, "Later" koos of al iets invulde.
-  const AUTO_LOGIN_KEY = 'dropbox.autologin.v1';
-  let autoLoginOff = false, gateClosed = false, loginProblem = '';
-  const isInstalled = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-  function autoLogin() {
-    if (!DBX_KEY || isLinked() || formTouched || saving || gateClosed) return false;
-    if (location.hostname !== 'casperdijkvan-lgtm.github.io') return false; // alleen dit adres kent Dropbox
-    const offline = navigator.onLine === false;
-    $('loginGateText').textContent = loginProblem || (offline
-      ? `${APP.name} is niet verbonden met Dropbox en je bent offline. Log in zodra je weer internet hebt.`
-      : `${APP.name} is niet verbonden met Dropbox. Log in om je scores op te halen en op te slaan.`);
-    $('loginGate').hidden = false;
-    if (autoLoginOff || offline || isInstalled()) return false;
+  async function authRequest(grant, params) {
+    let res;
     try {
-      if (Date.now() - (Number(localStorage.getItem(AUTO_LOGIN_KEY)) || 0) < 60000) return false;
-      localStorage.setItem(AUTO_LOGIN_KEY, String(Date.now()));
-    } catch (e) { return false; }
-    startLogin();
-    return true;
-  }
-  async function tokenRequest(params) {
-    const res = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', body: new URLSearchParams(params) });
+      res = await fetch(`${SB_URL}/auth/v1/token?grant_type=${grant}`, { method: 'POST',
+        headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(params) });
+    } catch (e) { throw new Error('geen verbinding met Supabase.'); }
     const body = await res.json().catch(() => ({}));
-    return { ok: res.ok, status: res.status, body };
+    if (res.ok && body.access_token) {
+      saveAuth({ access: body.access_token, refresh: body.refresh_token, exp: Date.now() + ((body.expires_in || 3600) - 60) * 1000 });
+    }
+    return { ok: res.ok && !!body.access_token, status: res.status, code: body.error_code || body.error || '', message: body.msg || body.error_description || '' };
   }
-  // Terugkomst van Dropbox met ?code=… afhandelen
-  async function finishLogin() {
-    const q = new URLSearchParams(location.search);
-    if (!q.has('code') && !q.has('error')) return false;
-    history.replaceState(null, '', location.pathname);
-    if (q.has('error')) throw new Error(q.get('error_description') || q.get('error'));
-    let pk = null; try { pk = JSON.parse(localStorage.getItem(PKCE_KEY) || 'null'); } catch (e) { /* */ }
-    if (!pk || pk.state !== q.get('state')) throw new Error('de inlogsessie is verlopen. Probeer het opnieuw.');
-    const r = await tokenRequest({ code: q.get('code'), grant_type: 'authorization_code', client_id: DBX_KEY,
-      code_verifier: pk.verifier, redirect_uri: pk.redirect });
-    if (!r.ok) throw new Error(r.body.error_description || ('Dropbox gaf fout ' + r.status));
-    saveAuth({ access: r.body.access_token, refresh: r.body.refresh_token,
-      exp: Date.now() + ((r.body.expires_in || 14400) - 60) * 1000 });
-    try { localStorage.removeItem(PKCE_KEY); } catch (e) { /* */ }
-    return true;
+  async function login(email, password) {
+    const r = await authRequest('password', { email, password });
+    if (r.ok) return;
+    if (r.code === 'invalid_credentials' || r.code === 'invalid_grant') throw new Error('e-mailadres of wachtwoord klopt niet.');
+    if (r.status === 429) throw new Error('te veel pogingen. Wacht even en probeer het opnieuw.');
+    throw new Error(r.message || 'Supabase gaf fout ' + r.status + '.');
   }
-  async function accessToken() {
+  // Een vernieuwsleutel werkt maar één keer. Daarom vernieuwt er één tabblad tegelijk en gebruiken de andere het resultaat.
+  const oneAtATime = (fn) => (navigator.locks ? navigator.locks.request(AUTH_KEY, fn) : fn());
+  async function accessToken(rejected) {
+    const usable = (a) => a && a.access && a.access !== rejected && a.exp > Date.now();
     const a = loadAuth();
     if (!a) throw new NeedLogin();
-    if (a.access && a.exp > Date.now()) return a.access;
-    const r = await tokenRequest({ grant_type: 'refresh_token', refresh_token: a.refresh, client_id: DBX_KEY });
-    if (!r.ok) {
-      if (r.status === 400 || r.status === 401) { saveAuth(null); throw new NeedLogin(); }
-      throw new Error('Dropbox is niet bereikbaar.');
-    }
-    a.access = r.body.access_token;
-    a.exp = Date.now() + ((r.body.expires_in || 14400) - 60) * 1000;
-    saveAuth(a);
-    return a.access;
+    if (usable(a)) return a.access;
+    return oneAtATime(async () => {
+      const b = loadAuth();
+      if (!b) throw new NeedLogin();
+      if (usable(b)) return b.access;
+      const r = await authRequest('refresh_token', { refresh_token: b.refresh });
+      if (r.ok) return loadAuth().access;
+      if (r.status === 400 || r.status === 401 || r.status === 403) { saveAuth(null); throw new NeedLogin(); }
+      throw new Error('Supabase is niet bereikbaar.');
+    });
   }
-  async function dbxCall(url, arg, body) {
-    const headers = { Authorization: 'Bearer ' + await accessToken(), 'Dropbox-API-Arg': JSON.stringify(arg) };
-    if (body !== undefined) headers['Content-Type'] = 'application/octet-stream';
-    let res;
-    try { res = await fetch(url, { method: 'POST', headers, body }); }
-    catch (e) { throw new Error('geen verbinding met Dropbox.'); }
+  async function sbCall(path, body) {
+    const send = async (token) => {
+      try {
+        return await fetch(SB_URL + '/rest/v1/' + path, { method: body ? 'POST' : 'GET', cache: 'no-store',
+          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: body ? JSON.stringify(body) : undefined });
+      } catch (e) { throw new Error('geen verbinding met Supabase.'); }
+    };
+    let token = await accessToken();
+    let res = await send(token);
+    if (res.status === 401) { // sleutel toch verlopen (bv. klok loopt achter): één keer vernieuwen
+      token = await accessToken(token);
+      res = await send(token);
+    }
     if (res.status === 401) { saveAuth(null); throw new NeedLogin(); }
-    return res;
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !Array.isArray(data)) throw new Error((data && data.message) || 'Supabase gaf fout ' + res.status + '.');
+    return data;
   }
-  async function dbxDownload(path = DBX_PATH) {
-    const res = await dbxCall('https://content.dropboxapi.com/2/files/download', { path });
-    if (res.status === 409) {
-      const e = await res.json().catch(() => ({}));
-      if (/not_found/.test(e.error_summary || '')) return { text: null, rev: null };
-      throw new Error('Dropbox: ' + (e.error_summary || 'onbekende fout'));
+  async function fetchDays() {
+    const days = new Map(), page = 1000;
+    for (let from = 0; ; from += page) {
+      const rows = await sbCall(`scores?select=datum,waarden&soort=eq.${APP.soort}&order=datum&limit=${page}&offset=${from}`);
+      for (const r of rows) days.set(r.datum, toDay(r));
+      if (rows.length < page) return days;
     }
-    if (!res.ok) throw new Error('Dropbox gaf fout ' + res.status + '.');
-    let meta = {};
-    try { meta = JSON.parse(res.headers.get('Dropbox-API-Result') || '{}'); } catch (e) { /* */ }
-    return { text: await res.text(), rev: meta.rev || null };
   }
-  // rev: alleen overschrijven als het bestand niet intussen veranderd is; zonder rev: alleen nieuw aanmaken
-  async function dbxUpload(text, rev, path = DBX_PATH, overwrite = false) {
-    const mode = overwrite ? { '.tag': 'overwrite' } : rev ? { '.tag': 'update', update: rev } : { '.tag': 'add' };
-    const res = await dbxCall('https://content.dropboxapi.com/2/files/upload',
-      { path, mode, autorename: false, mute: true }, new TextEncoder().encode(text));
-    if (res.status === 409) {
-      const e = await res.json().catch(() => ({}));
-      if (/conflict/.test(e.error_summary || '')) return 'conflict';
-      throw new Error('Dropbox: ' + (e.error_summary || 'onbekende fout'));
-    }
-    if (!res.ok) throw new Error('Dropbox gaf fout ' + res.status + '.');
-    return 'ok';
-  }
-  async function dbxDelete(path) {
-    try {
-      await fetch('https://api.dropboxapi.com/2/files/delete_v2', { method: 'POST',
-        headers: { Authorization: 'Bearer ' + await accessToken(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path }) });
-    } catch (e) { /* */ }
+  // Slaat één dag op. De database voegt samen: kolommen die je niet meestuurt blijven staan.
+  async function storeDay(datum, waarden) {
+    const rows = await sbCall('rpc/score_opslaan', { p_soort: APP.soort, p_datum: datum, p_waarden: waarden });
+    if (!rows.length) throw new Error('Supabase bevestigde het opslaan niet.');
+    return toDay(rows[0]);
   }
 
-  // ---------- Eenmalige omzettingen van het bestand in Dropbox ----------
-  // { col }: een schaal van 1–10 naar 0–5: 5→0, 6→1 … 10→5 (alles onder 5 wordt 0).
-  // { drop }: een kolom helemaal uit het bestand halen.
-  // { rename: [oud, nieuw] }: een kolom hernoemen (readRows leest de oude naam al als de nieuwe).
-  // Een markeringsbestand in Apps › Scores zorgt dat dit nooit twee keer gebeurt, ook niet op een
-  // ander apparaat. Inhoud: "bezig <rev> <tijd>" tijdens het omzetten, daarna "klaar …".
-  const MIGRATIONS = Array.isArray(APP.migrations) ? APP.migrations : [];
-  const shiftDown = (v) => {
-    const n = toNum(v);
-    if (n == null || !Number.isFinite(n)) return v;
-    return fmtHalf(n >= 5 ? n - 5 : 0);
-  };
-  async function runMigration(m) {
-    const MARK = `/omzetting-${m.id}.txt`;
-    const mk = await dbxDownload(MARK);
-    if (mk.text && /^klaar/.test(mk.text)) return null;
-    let staleRev = null;
-    if (mk.text) {
-      const [, rev, ts] = mk.text.trim().split(/\s+/);
-      if (Date.now() - Number(ts) < 120000) throw new Error('de omzetting loopt al op een ander apparaat.');
-      staleRev = rev; // een eerdere poging is halverwege gestopt
-    }
-    const cur = await dbxDownload();
-    const done = async (msg) => dbxUpload(`klaar ${new Date().toISOString()} ${msg}\n`, null, MARK, true);
-    if (!cur.text) { await done('geen bestand'); return null; }
-    if (m.drop && !readRows(cur.text).header.includes(m.drop)) { await done(`geen kolom ${m.drop}`); return null; }
-    if (m.rename && !(parseCSV(cur.text.replace(/^\uFEFF/, ''))[0] || []).map((h) => h.trim()).includes(m.rename[0])) {
-      await done(`geen kolom ${m.rename[0]}`); return null;
-    }
-    // Is het bestand sinds die halve poging veranderd, dan is de omzetting toen wel gelukt
-    if (staleRev && cur.rev !== staleRev) { await done('eerder omgezet'); return null; }
-    if (await dbxUpload(`bezig ${cur.rev} ${Date.now()}\n`, mk.rev || null, MARK) === 'conflict') {
-      throw new Error('de omzetting loopt al op een ander apparaat.');
-    }
-    try {
-      const backup = `${APP.file.replace(/\.csv$/i, '')}-voor-omzetting-${m.id}.csv`;
-      await dbxUpload(cur.text, null, '/' + backup, true);
-      const data = readRows(cur.text);
-      let n = 0;
-      if (m.drop) data.header = data.header.filter((h) => h !== m.drop);
-      else if (m.rename) { /* readRows heeft de kolom al hernoemd */ }
-      else for (const r of data.rows) {
-        if (r[m.col] == null || r[m.col] === '') continue;
-        const nv = shiftDown(r[m.col]);
-        if (nv !== r[m.col]) n++;
-        r[m.col] = nv;
-      }
-      if (await dbxUpload(combineRows([data]), cur.rev) === 'conflict') {
-        throw new Error('het bestand werd tegelijk ergens anders gewijzigd.');
-      }
-      await done(m.drop ? `kolom ${m.drop} verwijderd` : m.rename ? `kolom ${m.rename[0]} hernoemd naar ${m.rename[1]}`
-        : `${n} waarden van ${m.col} omgezet naar 0-5`);
-      return { col: m.col, drop: m.drop, rename: m.rename, n, backup };
-    } catch (err) {
-      await dbxDelete(MARK); // volgende keer opnieuw proberen
-      throw err;
-    }
+  // Bij openen zonder werkende login: altijd een inlogscherm. Niet als je zelf uitlogde, "Later" koos of al iets invulde.
+  let gateClosed = false;
+  function openGate(text) {
+    $('loginGateText').textContent = text || (navigator.onLine === false
+      ? 'Je bent offline. Log in zodra je weer internet hebt.'
+      : 'Log in met je Supabase-account om je scores op te halen en op te slaan.');
+    $('loginGate').hidden = false;
   }
-  let migrationsP = null;
-  // Belooft dat alle omzettingen klaar zijn; mislukt het, dan volgende keer opnieuw
-  function migrationsReady() {
-    if (!MIGRATIONS.length) return Promise.resolve();
-    if (!migrationsP) {
-      migrationsP = (async () => {
-        for (const m of MIGRATIONS) {
-          const r = await runMigration(m);
-          if (r) showNotice((r.drop ? `Kolom ${r.drop} is uit ${APP.file} verwijderd. `
-            : r.rename ? `Kolom ${r.rename[0]} heet nu ${r.rename[1]} in ${APP.file}. `
-            : `${r.col} staat nu op 0–5: ${r.n} ${r.n === 1 ? 'dag' : 'dagen'} omgezet (6→1 … 10→5). `)
-            + `Reservekopie: Apps › Scores › ${r.backup}`);
-        }
-      })().catch((err) => { migrationsP = null; throw err; });
-    }
-    return migrationsP;
+  function autoLogin() {
+    if (!SB_URL || isLinked() || formTouched || saving || gateClosed) return false;
+    if ($('loginGate').hidden) openGate();
+    return true;
   }
-  function showNotice(text) {
-    const el = $('notice');
-    el.textContent = text;
-    el.hidden = false;
-    el.onclick = () => { el.hidden = true; };
-    setTimeout(() => { el.hidden = true; }, 15000);
-  }
-
   // ---------- Vragen opbouwen ----------
   const THUMB = 28;
   const fmtHalf = (v) => String(v).replace('.', ',');
@@ -870,7 +728,7 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
   }
 
   // ---------- Knop ----------
-  const baseLabel = () => (isLinked() || !DBX_KEY ? 'Opslaan in Dropbox' : 'Koppel Dropbox');
+  const baseLabel = () => (isLinked() || !SB_URL ? 'Opslaan' : 'Inloggen');
   const setLabel = (t) => { $('saveLabel').textContent = t; };
   function flashLabel(text, cls, ms) {
     flashing = true;
@@ -884,9 +742,9 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
   function arm(hit) {
     armed = true;
     saveBtn.classList.add('confirm');
-    setLabel(hit.time ? `Toch opslaan (vervangt ${hit.time})` : 'Toch opslaan (vervangt die regel)');
+    setLabel(hit.time ? `Toch opslaan (vervangt ${hit.time})` : 'Toch opslaan (vervangt die dag)');
     hint.classList.remove('nudge');
-    hint.textContent = 'Druk nog een keer op de knop om de regel van deze dag te vervangen.';
+    hint.textContent = 'Druk nog een keer op de knop om de scores van deze dag te vervangen.';
     clearTimeout(armTimer);
     armTimer = setTimeout(() => { disarm(); update(); }, 8000);
   }
@@ -904,7 +762,7 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
     $('dayTitle').textContent = prettyDay(iso, { weekday: 'short', day: 'numeric', month: 'long' });
     const hit = lastExportFor(iso);
     if (hit) {
-      already.innerHTML = `<strong>Al opgeslagen</strong>${hit.time ? ' om ' + esc(hit.time) : ''} · opslaan vervangt die regel`;
+      already.innerHTML = `<strong>Al opgeslagen</strong>${hit.time ? ' om ' + esc(hit.time) : ''} · opslaan vervangt die dag`;
       already.hidden = false;
     } else {
       already.hidden = true;
@@ -948,15 +806,15 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
     }
     if (saving) return;
     hint.classList.remove('nudge');
-    if (!DBX_KEY) {
+    if (!SB_URL) {
       saveBtn.setAttribute('aria-disabled', 'true');
-      hint.textContent = 'Dropbox is nog niet ingesteld in deze app.';
+      hint.textContent = 'Supabase is nog niet ingesteld in deze app.';
       return;
     }
     if (!isLinked()) {
       saveBtn.removeAttribute('aria-disabled');
-      if (!flashing) setLabel('Koppel Dropbox');
-      hint.textContent = 'Eenmalig per apparaat: log in bij Dropbox. Daarna slaat deze knop je scores op.';
+      if (!flashing) setLabel('Inloggen');
+      hint.textContent = 'Eenmalig per apparaat: log in. Daarna slaat deze knop je scores op.';
       return;
     }
     const missing = missingOf(a);
@@ -969,21 +827,20 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
         : 'Wakker gelegen kan niet langer zijn dan de tijd tussen naar bed en opgestaan.';
     } else {
       saveBtn.removeAttribute('aria-disabled');
-      if (!armed && !flashing) hint.textContent = `Slaat de regel voor deze dag op in Dropbox › Apps › Scores › ${APP.file}.`;
+      if (!armed && !flashing) hint.textContent = 'Slaat de scores van deze dag op.';
     }
     if (!armed && !flashing) setLabel(baseLabel());
   }
 
   function renderHistory() {
     const box = $('history');
-    $('historyLabel').textContent = `Laatste dagen in ${APP.file}`;
     if (!fileRows) {
-      box.innerHTML = `<p class="empty">${isLinked() ? 'Bezig met ophalen uit Dropbox…' : 'Koppel Dropbox om je opgeslagen dagen te zien.'}</p>`;
+      box.innerHTML = `<p class="empty">${isLinked() ? 'Bezig met ophalen…' : 'Log in om je opgeslagen dagen te zien.'}</p>`;
       return;
     }
     const list = [...fileRows.values()].sort((a, b) => b.date.localeCompare(a.date));
     if (!list.length) {
-      box.innerHTML = '<p class="empty">Er staan nog geen dagen in het bestand.</p>';
+      box.innerHTML = '<p class="empty">Er zijn nog geen dagen opgeslagen.</p>';
       return;
     }
     const rows = list.slice(0, 7).map((h) => `
@@ -998,112 +855,109 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
       <tbody>${rows}</tbody></table></div>`;
   }
 
-  function updateDbxState() {
-    $('dbxState').textContent = !DBX_KEY ? 'Dropbox is nog niet ingesteld in deze app.'
-      : !isLinked() ? 'Nog niet gekoppeld. Druk op “Koppel Dropbox” om in te loggen.'
-      : fileRows ? `Gekoppeld aan Dropbox. ${fileRows.size} ${fileRows.size === 1 ? 'dag' : 'dagen'} in ${APP.file}.`
-      : 'Gekoppeld aan Dropbox.';
-    $('dbxLogout').hidden = !isLinked();
+  function updateDbState() {
+    $('dbState').textContent = !SB_URL ? 'Supabase is nog niet ingesteld in deze app.'
+      : !isLinked() ? 'Nog niet ingelogd. Druk op “Inloggen”.'
+      : fileRows ? `Ingelogd. ${fileRows.size} ${fileRows.size === 1 ? 'dag' : 'dagen'} opgeslagen.`
+      : 'Ingelogd.';
+    $('logout').hidden = !isLinked();
     $('importBox').hidden = !isLinked();
   }
 
-  // Een bestaand CSV-bestand (bv. de oude versie uit iCloud Drive) samenvoegen met het Dropbox-bestand.
-  // Wat al in Dropbox staat, wint bij dezelfde datum.
+  // Een bestaand CSV-bestand samenvoegen met wat er al staat. Bij dezelfde datum wint wat al is opgeslagen;
+  // alleen kolommen die daar nog ontbreken komen erbij.
   $('importFile').addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!file || !isLinked() || saving) return;
     saving = true;
-    $('dbxState').textContent = `Bezig met importeren van ${file.name}…`;
+    $('dbState').textContent = `Bezig met importeren van ${file.name}…`;
     try {
       const imported = readRows(await file.text());
       if (!imported.rows.length) throw new Error('er staan geen dagen in dit bestand.');
-      await migrationsReady();
-      let text = null;
-      for (let attempt = 1; ; attempt++) {
-        const cur = await dbxDownload();
-        text = combineRows([imported, readRows(cur.text)]);
-        if (await dbxUpload(text, cur.rev) === 'ok') break;
-        if (attempt === 3) throw new Error('het bestand werd tegelijk ergens anders gewijzigd.');
+      const days = await fetchDays();
+      for (const r of imported.rows) {
+        const have = days.get(r.Datum);
+        const add = Object.fromEntries(Object.entries(r)
+          .filter(([k]) => k && k !== 'Datum' && k !== 'Tijd' && !(have && k in have.raw)));
+        if (Object.keys(add).length) days.set(r.Datum, await storeDay(r.Datum, add));
       }
-      fileRows = toFileRows(text);
+      fileRows = days;
       saving = false;
       if (!formTouched) fillFromHistory();
-      renderDay(); renderHistory(); update(); updateDbxState();
-      $('dbxState').textContent = `Geïmporteerd: ${imported.rows.length} ${imported.rows.length === 1 ? 'dag' : 'dagen'} uit ${file.name}. Nu ${fileRows.size} dagen in ${APP.file}.`;
+      renderDay(); renderHistory(); update(); updateDbState();
+      $('dbState').textContent = `Geïmporteerd: ${imported.rows.length} ${imported.rows.length === 1 ? 'dag' : 'dagen'} uit ${file.name}. Nu ${fileRows.size} dagen opgeslagen.`;
     } catch (err) {
       saving = false;
-      updateDbxState();
-      $('dbxState').textContent = err instanceof NeedLogin
-        ? 'Je Dropbox-koppeling is verlopen. Log opnieuw in en importeer dan nog een keer.'
+      updateDbState();
+      $('dbState').textContent = err instanceof NeedLogin
+        ? 'Je bent uitgelogd. Log opnieuw in en importeer dan nog een keer.'
         : `Importeren lukte niet: ${err.message || err}`;
     }
   });
 
-  // Bestand uit Dropbox lezen voor waarschuwing, eerdere scores en overzicht
+  // Opgeslagen dagen ophalen voor waarschuwing, eerdere scores en overzicht
   async function loadFile() {
     if (!isLinked() || saving) return;
     try {
-      await migrationsReady();
-      const cur = await dbxDownload();
-      fileRows = toFileRows(cur.text || '');
+      const days = await fetchDays();
+      if (saving) return; // intussen op opslaan gedrukt: die uitkomst is nieuwer
+      fileRows = days;
     } catch (err) {
       if (err instanceof NeedLogin) {
         fileRows = null;
-        if (autoLogin()) return;
-      } else if (MIGRATIONS.length && !migrationsP) showNotice(`Het bestand omzetten lukte nog niet: ${err.message || err} Probeer het later opnieuw.`);
-      // offline of andere fout: de lijst van dit apparaat blijft de reserve
+        autoLogin();
+      }
+      // offline of andere fout: wat al geladen was blijft staan
     }
     if (!formTouched) fillFromHistory();
-    renderDay(); renderHistory(); update(); updateDbxState();
+    renderDay(); renderHistory(); update(); updateDbState();
   }
 
   saveBtn.addEventListener('click', async () => {
     if (saving) return;
-    if (!DBX_KEY) return;
-    if (!isLinked()) { startLogin(); return; }
+    if (!SB_URL) return;
+    if (!isLinked()) { openGate(); return; }
     const a = answers();
     if (missingOf(a).length) { hint.classList.add('nudge'); return; }
-    // Bestand nog niet binnen? Eerst ophalen, zodat de waarschuwing voor een al opgeslagen dag klopt
+    // Dagen nog niet binnen? Eerst ophalen, zodat de waarschuwing voor een al opgeslagen dag klopt
     if (!fileRows) {
       setLabel('Bezig…');
       await loadFile();
       if (!isLinked()) { update(); return; }
+      if (!fileRows) {
+        flashLabel('Niet opgeslagen', 'confirm', 4000);
+        hint.classList.add('nudge');
+        hint.textContent = 'Niet opgeslagen: geen verbinding met Supabase. Je keuzes staan er nog; probeer het opnieuw.';
+        return;
+      }
     }
     const hit = lastExportFor(dateInput.value);
     if (hit && !armed) { arm(hit); return; }
     disarm();
     const date = dateInput.value, time = nowTime();
-    const row = { Datum: date };
+    const row = {};
     for (const q of QUESTIONS) row[colName(q)] = a[q.id] ?? '';
     saving = true;
     saveBtn.setAttribute('aria-busy', 'true');
     setLabel('Opslaan…');
     hint.classList.remove('nudge');
-    hint.textContent = `Bezig met opslaan in Dropbox › Apps › Scores › ${APP.file}…`;
+    hint.textContent = 'Bezig met opslaan…';
     try {
-      // Nooit nieuwe 0–5-scores in een nog niet omgezet bestand zetten
-      await migrationsReady();
-      let text = null;
-      for (let attempt = 1; ; attempt++) {
-        const cur = await dbxDownload();
-        text = mergeCSV(cur.text, row);
-        if (await dbxUpload(text, cur.rev) === 'ok') break;
-        if (attempt === 3) throw new Error('het bestand werd tegelijk ergens anders gewijzigd.');
-      }
-      fileRows = toFileRows(text);
+      const day = await storeDay(date, row);
+      fileRows = new Map(fileRows).set(date, day);
       saving = false;
       saveBtn.removeAttribute('aria-busy');
-      renderDay(); renderHistory(); updateDbxState();
+      renderDay(); renderHistory(); updateDbState();
       flashLabel('Opgeslagen ✓', 'ok', 2500);
-      hint.textContent = `Opgeslagen om ${time} in Dropbox › Apps › Scores › ${APP.file}.`;
+      hint.textContent = `Opgeslagen om ${time}.`;
     } catch (err) {
       saving = false;
       saveBtn.removeAttribute('aria-busy');
-      updateDbxState();
+      updateDbState();
       if (err instanceof NeedLogin) {
         update();
-        hint.textContent = 'Je Dropbox-koppeling is verlopen. Druk op de knop om opnieuw in te loggen.';
+        hint.textContent = 'Je bent uitgelogd. Druk op de knop om opnieuw in te loggen; je keuzes blijven staan.';
         return;
       }
       flashLabel('Niet opgeslagen', 'confirm', 4000);
@@ -1112,14 +966,33 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
     }
   });
 
-  $('loginGateBtn').addEventListener('click', () => startLogin());
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('loginGateBtn');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    $('loginGateText').textContent = 'Bezig met inloggen…';
+    try {
+      await login($('loginEmail').value.trim(), $('loginPassword').value);
+      $('loginPassword').value = '';
+      $('loginGate').hidden = true;
+      $('setup').open = false;
+      update(); updateDbState(); renderHistory();
+      loadFile();
+    } catch (err) {
+      $('loginGateText').textContent = 'Inloggen lukte niet: ' + (err.message || err);
+    }
+    btn.disabled = false;
+  });
   $('loginGateLater').addEventListener('click', () => { gateClosed = true; $('loginGate').hidden = true; update(); });
-  $('dbxLogout').addEventListener('click', async () => {
+  $('logout').addEventListener('click', async () => {
     gateClosed = true;
-    try { await dbxCall('https://api.dropboxapi.com/2/auth/token/revoke', null); } catch (e) { /* niet erg */ }
+    const a = loadAuth();
     saveAuth(null);
     fileRows = null;
-    renderDay(); renderHistory(); update(); updateDbxState();
+    renderDay(); renderHistory(); update(); updateDbState();
+    // Alleen dit apparaat; zonder scope=local worden ook DevBoard en Vink uitgelogd
+    if (a) fetch(SB_URL + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + a.access } }).catch(() => {});
   });
 
   form.addEventListener('change', () => { formTouched = true; disarm(); update(); });
@@ -1194,7 +1067,7 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     refreshDay();
-    if (autoLogin()) return;
+    autoLogin();
     checkVersion(); loadFile();
   });
   setInterval(refreshDay, 30000);
@@ -1206,28 +1079,14 @@ code { font-family: var(--font-mono); font-size: .88em; overflow-wrap: anywhere;
   renderDay();
   renderHistory();
   update();
-  updateDbxState();
+  updateDbState();
   if (!isLinked()) $('setup').open = true;
 
-  // Terug van het inloggen bij Dropbox? Dan eerst dat afmaken, daarna het bestand lezen.
-  (async () => {
-    let returning = false;
-    try {
-      returning = await finishLogin();
-    } catch (err) {
-      returning = true;
-      autoLoginOff = true;
-      loginProblem = 'Inloggen bij Dropbox lukte niet: ' + (err.message || err);
-      hint.classList.add('nudge');
-      hint.textContent = loginProblem;
-    }
-    if (returning) { renderDay(); update(); updateDbxState(); $('setup').open = !isLinked(); }
-    if (autoLogin()) return;
-    if (!returning) checkVersion();
-    loadFile();
-  })();
+  autoLogin();
+  checkVersion();
+  loadFile();
 
   // Voor tests: alleen de CSV-logica
-  window.__dagscoreCSV = { parseCSV, mergeCSV, combineRows, readRows, toFileRows, COLUMNS };
+  window.__dagscoreCSV = { parseCSV, readRows, COLUMNS };
 })();
 </script>

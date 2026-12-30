@@ -1,7 +1,7 @@
 """Bouwt de losse websites (GitHub Pages) uit één bron, bron/dagscore.html.
 
-  index.html          Dagscore     (iPhone) -> Scores.csv
-  ochtend/index.html  Ochtendscore (iPhone) -> MorningScores.csv
+  index.html          Dagscore     (iPhone) -> tabel scores, soort dag
+  ochtend/index.html  Ochtendscore (iPhone) -> tabel scores, soort ochtend
 
 Per app verschillen alleen de instellingen in <script id="app-config">, de
 titel en het icoon. Gebruik (vanuit de hoofdmap): python3 bron/build_site.py
@@ -23,8 +23,12 @@ OUT = ROOT.parent  # de gebouwde site staat in de hoofdmap van de repository
 
 SCALE_10 = {"type": "scale", "min": 1, "max": 10, "low": "laag", "high": "hoog"}
 
-# App key van de Dropbox-app (niet geheim; inloggen gaat met PKCE)
-DROPBOX_KEY = "erjo5qemoyi1iu4"
+# Supabase-project personal-apps. De publishable key is openbaar; Row Level Security beschermt de gegevens.
+# Zet hier NOOIT een secret- of service_role-key.
+SUPABASE = {
+    "supabaseUrl": "https://xbnjqbavbibxccfrywhi.supabase.co",
+    "supabaseKey": "sb_publishable_VZ_VVHKhzjrsCg7_nxXjYA_tdqYki-S",
+}
 
 APPS = [
     {
@@ -37,7 +41,7 @@ APPS = [
         "icon": "ochtend",
         "config": {
             "name": "Ochtendscore",
-            "file": "MorningScores.csv",
+            "soort": "ochtend",
             "storeKey": "ochtendscore.verstuurd.v1",
             "dayStartsAt": 0,  # 's ochtends invullen hoort bij vandaag
             # Slaap (uren) rekent de app uit: opgestaan − naar bed − wakker gelegen. De kolommen Slaap en
@@ -83,7 +87,7 @@ def variant(src: str, config: dict | None) -> tuple[str, str]:
     """Geeft (broncode voor deze app, app-naam)."""
     if config is None:
         config = json.loads(CONFIG_RE.search(src).group(2))
-    config = {**config, "dropboxKey": DROPBOX_KEY}
+    config = {**config, **SUPABASE}
     body ="\n" + json.dumps(config, ensure_ascii=False, indent=2) + "\n"
     src = CONFIG_RE.sub(lambda m: m.group(1) + body + m.group(3), src, count=1)
     src = src.replace("<title>Dagscore</title>", f"<title>{config['name']}</title>", 1)
